@@ -93,6 +93,10 @@ docs/                        architecture, data model, backups
 public/                      icons, manifest, service worker, sign-in still frames
 ```
 
+## Demo
+
+A demo project with invented data: [supabase/demo/README.md](supabase/demo/README.md).
+
 ## Environment
 
 See [.env.example](.env.example). Only public values reach the site; secrets live in GitHub Actions
