@@ -1,7 +1,7 @@
 # Database backups
 
 The Supabase free plan keeps no backups you can download, so GitHub takes one every night
-(`.github/workflows/backup.yml`, 02:30 Cairo). Each backup is the whole database (roles, schema and
+(`ci/backup.yml`, 02:30 Cairo). Each backup is the whole database (roles, schema and
 data, including the sign-in accounts), encrypted with AES-256, and kept for **90 days** as a private
 artifact of the run. Nothing is committed to the repository.
 

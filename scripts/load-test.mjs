@@ -1,6 +1,6 @@
 // Load test: many people opening the signed-in pages at once, against the CI
 // stack only (a local Supabase built from supabase/seed.sql and `next start`), never the live site.
-// Run by .github/workflows/load.yml. Each virtual person signs in as one of the seed accounts, has
+// Run by ci/load.yml. Each virtual person signs in as one of the seed accounts, has
 // its own browser (device cookie) and opens the main pages in a loop; the script prints how fast
 // they answered and fails when more than 1 % of the requests fail.
 //

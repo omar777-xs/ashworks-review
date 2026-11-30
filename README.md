@@ -66,7 +66,7 @@ supabase test db          # pgTAP tests in supabase/tests
 npx playwright test       # browser tests in e2e/ (against a running build)
 ```
 
-CI (`.github/workflows/ci.yml`) runs all of these on every pull request, then Lighthouse as a phone on
+CI (`ci/ci.yml`) runs all of these on every pull request, then Lighthouse as a phone on
 slow 4G with budgets (performance ≥ 80, accessibility ≥ 90, JS ≤ 200 KB per page).
 
 ## Folder structure
@@ -88,10 +88,14 @@ supabase/
   seed.sql                   fake demo data for local and CI databases
 e2e/                         Playwright tests
 scripts/                     message check, load test
-.github/workflows/           CI, nightly encrypted backup, load test
+ci/           CI, nightly encrypted backup, load test
 docs/                        architecture, data model, backups
 public/                      icons, manifest, service worker, sign-in still frames
 ```
+
+## CI
+
+The GitHub Actions workflows (checks and tests, nightly encrypted backup, load test) are in `ci/`. Move them to `.github/workflows/` to run them.
 
 ## Demo
 

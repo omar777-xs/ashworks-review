@@ -95,5 +95,5 @@ The business day is Africa/Cairo throughout (`src/app/[locale]/(app)/attendance/
 - **Backups:** a GitHub Action dumps the database every night, encrypts it (AES-256) and keeps it
   90 days; owners see the list in Settings → Backups. See [backups.md](backups.md).
 - **Incidents:** see [../SECURITY.md](../SECURITY.md).
-- **Load test:** `.github/workflows/load.yml` runs `scripts/load-test.mjs` against a local stack
+- **Load test:** `ci/load.yml` runs `scripts/load-test.mjs` against a local stack
   (never production).
