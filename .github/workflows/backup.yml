@@ -1,0 +1,82 @@
+# Daily database backup. The Supabase free plan has no downloadable backups, so
+# GitHub dumps the whole database every night, encrypts it, and keeps it as a private artifact for
+# 90 days. Restore steps: docs/backups.md.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions), added by hand:
+#   SUPABASE_DB_URL     the Session pooler connection string, with the database password
+#   BACKUP_PASSPHRASE   a long passphrase; without it a backup cannot be opened, so keep a copy
+name: Backup
+on:
+  schedule:
+    - cron: "30 0 * * *" # 00:30 UTC = 02:30 Cairo, a quiet hour
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check the secrets are set
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$PASSPHRASE" ]; then
+            echo "::error::Add SUPABASE_DB_URL and BACKUP_PASSPHRASE in the repository secrets."
+            exit 1
+          fi
+      - name: Check the connection string's shape (the password is never printed)
+        run: |
+          user="${DB_URL#postgresql://}"; user="${user%%:*}"
+          echo "user: $user"
+          case "$DB_URL" in
+            postgresql://postgres.*:*@*.pooler.supabase.com:5432/postgres) ;;
+            *) echo "::error::SUPABASE_DB_URL must look like postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres (Session pooler, port 5432)."; exit 1 ;;
+          esac
+          case "$DB_URL" in
+            *"["*|*"]"*) echo "::error::SUPABASE_DB_URL still has [ or ] brackets: remove them around the password."; exit 1 ;;
+          esac
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 2.122.0
+      - name: Dump roles, schema and data
+        run: |
+          mkdir dump
+          supabase db dump --db-url "$DB_URL" -f dump/roles.sql --role-only
+          supabase db dump --db-url "$DB_URL" -f dump/schema.sql
+          # Includes auth.users (emails and password hashes): never leaves this job unencrypted.
+          supabase db dump --db-url "$DB_URL" -f dump/data.sql --data-only --use-copy \
+            -x "storage.buckets_vectors" -x "storage.vector_indexes"
+          # A dump that is suspiciously small means something went wrong: fail loudly.
+          test "$(wc -c < dump/data.sql)" -gt 10000
+      - name: Encrypt
+        run: |
+          name="ashworks-$(date -u +%Y-%m-%d)"
+          tar -czf - -C dump . \
+            | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+                --passphrase-fd 3 3<<<"$PASSPHRASE" -o "$name.tar.gz.gpg"
+          rm -rf dump
+          echo "NAME=$name" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}.tar.gz.gpg
+          retention-days: 90
+          if-no-files-found: error
+      # Settings → Backups (owners) lists each night, ok or not, with a link to this run.
+      - name: Record the run for the Backups page
+        if: always()
+        env:
+          OK: ${{ job.status == 'success' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          size="$(stat -c %s "${NAME:-none}.tar.gz.gpg" 2>/dev/null || true)"
+          # psql fills :'name' variables only in its input, not in -c, so the SQL comes on stdin.
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -v ok="$OK" -v url="$RUN_URL" -v size="$size" <<'SQL'
+          insert into public.backup_runs (ok, run_url, size_bytes)
+          values (:'ok'::boolean, :'url', nullif(:'size', '')::bigint);
+          SQL

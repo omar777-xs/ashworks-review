@@ -1,0 +1,65 @@
+name: Load test
+# Many people opening the signed-in pages at once (scripts/load-test.mjs), on the CI stack only:
+# a local Supabase from the seed and a production build. Never against the live site.
+# Run by hand from Actions → Load test → Run workflow, and on PRs that change the test itself.
+on:
+  workflow_dispatch:
+    inputs:
+      users:
+        description: "People at once"
+        default: "50"
+      seconds:
+        description: "How long, in seconds"
+        default: "60"
+      pause:
+        description: "Seconds between pages per person, e.g. 3-5 (0 = nonstop)"
+        default: "0"
+  pull_request:
+    paths:
+      - scripts/load-test.mjs
+      - .github/workflows/load.yml
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 2.122.1
+      - run: supabase start
+      - run: npm ci
+      - name: Point the site at the local Supabase
+        run: |
+          eval "$(supabase status -o env)"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SENTRY_DSN=none" >> "$GITHUB_ENV"
+      - run: npm run build
+      - name: Start the site
+        run: |
+          npm start > server.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -s -o /dev/null http://127.0.0.1:3000/ar/login && exit 0
+            sleep 1
+          done
+          cat server.log
+          exit 1
+      - name: Load test
+        env:
+          USERS: ${{ inputs.users || '50' }}
+          DURATION: ${{ inputs.seconds || '60' }}
+          PAUSE: ${{ inputs.pause || '0' }}
+        run: node scripts/load-test.mjs
+      # On a PR, also the agency's real day: about 15 people, each reading a page 3-5 s.
+      - name: Realistic load (15 people, 3-5 s per page)
+        if: github.event_name == 'pull_request'
+        env:
+          USERS: "15"
+          DURATION: "120"
+          PAUSE: "3-5"
+        run: node scripts/load-test.mjs

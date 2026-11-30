@@ -1,0 +1,755 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  /* "Funnel Sans" and "Cairo" are named before the next/font variables on purpose: each variable also carries an
+     Arial-based fallback face that covers Arabic, which would stop Cairo from ever being used. */
+  --font-sans:
+    "Funnel Sans", "Cairo", var(--font-latin), var(--font-arabic),
+    ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ASHWORKS tokens. Light = White/Silver, dark = Black/Chrome (from the approved design boards).
+   Cards are a translucent tint over the page backdrop: no blur, so long lists stay cheap. */
+:root {
+  --background: #e9ebee;
+  --foreground: #0a0b0d;
+  --card: rgb(255 255 255 / 0.72);
+  --card-foreground: #0a0b0d;
+  --popover: #ffffff;
+  --popover-foreground: #0a0b0d;
+  --primary: #0a0b0d;
+  --primary-foreground: #ffffff;
+  --secondary: rgb(10 11 13 / 0.06);
+  --secondary-foreground: #24282c;
+  --muted: rgb(10 11 13 / 0.06);
+  --muted-foreground: #565c63;
+  --accent: rgb(10 11 13 / 0.06);
+  --accent-foreground: #0a0b0d;
+  --destructive: #c8372d;
+  --border: rgb(10 11 13 / 0.1);
+  --input: rgb(10 11 13 / 0.18);
+  --ring: #7c838b;
+  --chart-1: #0a0b0d;
+  --chart-2: #24282c;
+  --chart-3: #7c838b;
+  --chart-4: #c3c8ce;
+  --chart-5: #e7e9ec;
+  --radius: 1rem;
+  --sidebar: transparent;
+  --sidebar-foreground: #0a0b0d;
+  --sidebar-primary: #0a0b0d;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(255 255 255 / 0.85);
+  --sidebar-accent-foreground: #0a0b0d;
+  --sidebar-border: rgb(10 11 13 / 0.08);
+  --sidebar-ring: #7c838b;
+  /* glass panels (sidebar, top bar, sign-in card) */
+  --glass: rgb(255 255 255 / 0.55);
+  --glass-solid: rgb(250 251 252 / 0.92);
+  --glass-edge: rgb(255 255 255 / 0.9);
+  --glass-shadow: 0 18px 50px -20px rgb(20 24 30 / 0.35);
+  --backdrop:
+    radial-gradient(900px 520px at 85% -8%, #ffffff 0%, transparent 62%),
+    radial-gradient(760px 520px at -6% 108%, #d3d7dd 0%, transparent 60%),
+    linear-gradient(160deg, #f1f2f4 0%, #dfe2e6 100%);
+  --chrome: linear-gradient(180deg, #2a2d31 0%, #0a0b0d 100%);
+  --chrome-foreground: #ffffff;
+}
+
+.dark {
+  --background: #050506;
+  --foreground: #e8e9eb;
+  --card: rgb(255 255 255 / 0.045);
+  --card-foreground: #e8e9eb;
+  --popover: #121315;
+  --popover-foreground: #e8e9eb;
+  --primary: #eceef0;
+  --primary-foreground: #050506;
+  --secondary: rgb(255 255 255 / 0.07);
+  --secondary-foreground: #e8e9eb;
+  --muted: rgb(255 255 255 / 0.07);
+  --muted-foreground: #9aa0a7;
+  --accent: rgb(255 255 255 / 0.07);
+  --accent-foreground: #ffffff;
+  --destructive: #f0645a;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.16);
+  --ring: #6b737c;
+  --chart-1: #ffffff;
+  --chart-2: #b9bfc6;
+  --chart-3: #7c838b;
+  --chart-4: #4a5057;
+  --chart-5: #171a1d;
+  --sidebar: transparent;
+  --sidebar-foreground: #e8e9eb;
+  --sidebar-primary: #eceef0;
+  --sidebar-primary-foreground: #050506;
+  --sidebar-accent: rgb(255 255 255 / 0.12);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: #6b737c;
+  --glass: rgb(26 27 30 / 0.5);
+  --glass-solid: rgb(20 21 23 / 0.94);
+  --glass-edge: rgb(255 255 255 / 0.16);
+  --glass-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.9);
+  --backdrop:
+    radial-gradient(980px 560px at 82% -10%, #34363b 0%, transparent 60%),
+    radial-gradient(760px 520px at -8% 110%, #1d1e21 0%, transparent 62%),
+    linear-gradient(160deg, #0a0a0b 0%, #000000 100%);
+  --chrome: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #c9ccd1 46%,
+    #8e9399 54%,
+    #dfe1e4 100%
+  );
+  --chrome-foreground: #050506;
+}
+
+/* Page backdrop: one fixed layer behind everything, painted once. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--backdrop);
+}
+
+/* Glass panel: frosted, edge-lit. The real lens (liquid-glass) is only on the sign-in card;
+   [data-lite] (weak device, reduced motion, data saver) gets an opaque tint with no filters at all. */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-edge);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+}
+[data-lite] .glass {
+  background: var(--glass-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* The sticky top bars (desktop top bar, phone bar): every page scrolls under them, so a live blur
+   would be redrawn on each scroll frame, the lag seen in testing (scrolling, the board).
+   They use the near-solid glass tint instead: the same look, nothing to recompute. */
+.glass.glass-bar {
+  background: var(--glass-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Nothing scrolls behind the desktop sidebar (the backdrop is fixed), so it needs no live blur. */
+@media (min-width: 48rem) {
+  .glass-still {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.glass-edge {
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-edge);
+}
+/* Sign-in card: a lighter tint so the chrome shows through, and it keeps its blur on weak devices
+   too (one card over a backdrop that never scrolls costs little). */
+.glass-hold {
+  --glass: rgb(255 255 255 / 0.4);
+}
+.dark .glass-hold {
+  --glass: rgb(255 255 255 / 0.06);
+}
+[data-lite] .glass.glass-hold {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-hold,
+  .dark .glass-hold {
+    --glass: var(--glass-solid);
+  }
+}
+
+/* Bell list (a native popover): fixed under the top bar, on the bell's side, phone or desktop. */
+.bell-popover {
+  position: fixed;
+  inset: auto;
+  top: 4.25rem;
+  inset-inline-end: 1rem;
+  margin: 0;
+  width: min(22rem, calc(100vw - 2rem));
+}
+
+/* Phone tables: under md every row is a card and each cell names itself
+   from data-label; the first cell is the card's title, label-less cells (actions) sit at the end. */
+@media (max-width: 47.99rem) {
+  .stack-table {
+    min-width: 0;
+  }
+  .stack-table thead {
+    display: none;
+  }
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr {
+    display: block;
+  }
+  .stack-table tr {
+    padding: 0.75rem 1rem;
+  }
+  .stack-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.2rem 0;
+  }
+  .stack-table td:first-child {
+    padding-bottom: 0.35rem;
+    font-weight: 500;
+  }
+  .stack-table td:not([data-label]):not(:first-child) {
+    justify-content: flex-end;
+  }
+  .stack-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+}
+
+/* Light motion, CSS only and never on weak devices or with reduced motion:
+   the bell list slides in, clickable cards lift under a mouse, the saved message rises in. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) .bell-popover {
+    transition:
+      opacity 0.18s ease,
+      translate 0.18s ease,
+      overlay 0.18s allow-discrete,
+      display 0.18s allow-discrete;
+  }
+  html:not([data-lite]) .bell-popover:not(:popover-open) {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  @starting-style {
+    html:not([data-lite]) .bell-popover:popover-open {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+  html:not([data-lite]) .flash-toast {
+    animation:
+      toast-in 0.25s ease-out,
+      toast-out 0.25s ease-in 2.25s forwards;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) .lift {
+    transition:
+      translate 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.15s ease,
+      opacity 0.15s ease;
+  }
+  html:not([data-lite]) .lift:hover {
+    translate: 0 -2px;
+    box-shadow: 0 12px 28px -16px rgb(0 0 0 / 0.45);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Chrome: the one loud surface (primary action on sign-in, active marks). */
+.chrome-fill {
+  background: var(--chrome);
+  color: var(--chrome-foreground);
+}
+
+/* Sign-in backdrop: a still chrome scene. It paints at once; the live shader fades in over it. */
+.chrome-scene {
+  /* The live shader's first frame (public/login-chrome-*.avif, about 9 KB), drawn for a wide and a
+     tall screen (its pattern follows the screen shape): the shader fades in over a matching
+     picture, so nothing jumps. The gradients below show only if the image cannot load. */
+  --chrome-still: image-set(
+    url("/login-chrome-light.avif") type("image/avif"),
+    url("/login-chrome-light.webp") type("image/webp")
+  );
+  background:
+    center / cover no-repeat var(--chrome-still),
+    radial-gradient(
+      60% 70% at 28% 18%,
+      rgb(255 255 255 / 0.9),
+      transparent 62%
+    ),
+    conic-gradient(
+      from 215deg at 64% 46%,
+      #c5c9ce 0deg,
+      #ffffff 48deg,
+      #aeb3b9 96deg,
+      #f4f5f6 150deg,
+      #9da2a9 208deg,
+      #eceef0 268deg,
+      #c5c9ce 360deg
+    );
+}
+.dark .chrome-scene {
+  --chrome-still: image-set(
+    url("/login-chrome-dark.avif") type("image/avif"),
+    url("/login-chrome-dark.webp") type("image/webp")
+  );
+  background:
+    center / cover no-repeat var(--chrome-still),
+    radial-gradient(
+      55% 65% at 30% 16%,
+      rgb(255 255 255 / 0.16),
+      transparent 62%
+    ),
+    conic-gradient(
+      from 215deg at 64% 46%,
+      #000000 0deg,
+      #55595f 46deg,
+      #08080a 96deg,
+      #b9bdc3 146deg,
+      #0d0d0f 204deg,
+      #62676d 264deg,
+      #000000 360deg
+    );
+}
+@media (orientation: portrait) {
+  .chrome-scene {
+    --chrome-still: image-set(
+      url("/login-chrome-light-tall.avif") type("image/avif"),
+      url("/login-chrome-light-tall.webp") type("image/webp")
+    );
+  }
+  .dark .chrome-scene {
+    --chrome-still: image-set(
+      url("/login-chrome-dark-tall.avif") type("image/avif"),
+      url("/login-chrome-dark-tall.webp") type("image/webp")
+    );
+  }
+}
+/* The live shader is fully shown (login-backdrop.tsx): it is a little see-through, so the still
+   frame under it would show as a second, unmoving pattern. The stills were drawn over this plain
+   page colour, so they match the shader's first frame. */
+.chrome-scene.chrome-live {
+  background: var(--background);
+}
+
+/* Sign-in opening (login/intro.tsx): the first paint is a sheet in the page colour over the whole
+   page; it burns away (login/burn-reveal.tsx) once the moving chrome and the card are ready. If
+   the script never runs, the sheet fades out by itself after 8 s. Reduced motion: no sheet. */
+.burn-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--background);
+  animation: burn-sheet-out 0.4s 8s ease forwards;
+}
+.burn-sheet[data-burning] {
+  background: transparent;
+  pointer-events: none;
+}
+.burn-sheet-out {
+  animation: burn-sheet-out 0.4s ease forwards;
+}
+@keyframes burn-sheet-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.burn-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Phones and tablets (a touch screen as the main pointer) and reduced motion: no
+   opening, the page shows at once. */
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .burn-sheet {
+    display: none;
+  }
+}
+
+/* Logo mark painted with the current text colour, so it follows the theme. */
+.logo-mark {
+  display: inline-block;
+  aspect-ratio: 261 / 227;
+  background: currentColor;
+  -webkit-mask: url("/logo-mark.webp") center / contain no-repeat;
+  mask: url("/logo-mark.webp") center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  /* Selects have a see-through fill, so the open list would get light text on the browser's
+     white: give the options the solid menu colours of the theme. */
+  option {
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+  }
+}
+
+/* Monthly report (browser print / Save as PDF): light colours whatever the theme. */
+@media print {
+  :root,
+  .dark {
+    --background: #ffffff;
+    --foreground: #0a0b0d;
+    --card: #ffffff;
+    --muted-foreground: #4b5157;
+    --border: #d4d7db;
+    --accent: #f1f2f4;
+  }
+  body::before {
+    display: none;
+  }
+  body {
+    background: #ffffff;
+  }
+  section,
+  li {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}
+
+/* Link-click loading bar (src/components/nav-progress.tsx). It shows only when a page takes
+   longer than about 150 ms, grows towards 85 % and disappears once the new page is shown. */
+.nav-progress {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 60;
+  height: 2px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: var(--nav-progress-origin, left);
+  opacity: 0;
+  pointer-events: none;
+}
+[dir="rtl"] .nav-progress {
+  --nav-progress-origin: right;
+}
+.nav-progress[data-active] {
+  animation: nav-progress 8s cubic-bezier(0.1, 0.6, 0.2, 1) 150ms forwards;
+}
+@keyframes nav-progress {
+  from {
+    opacity: 1;
+    transform: scaleX(0.05);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* No movement: a still bar after the same short wait. */
+  .nav-progress[data-active] {
+    animation: none;
+    transform: scaleX(1);
+    opacity: 0.6;
+    transition: opacity 0s 150ms;
+  }
+}
+
+/* Rise in (transform and opacity only, so it costs nothing on a weak phone); used by `.enter`. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Inner page entrance (project and client pages): sections rise in one after
+   another (--i), numbers count up (.count-now around a CountUp) and progress bars grow. Transform,
+   opacity and the counter only, so it costs nothing while scrolling; none of it with reduced
+   motion or on weak devices (data-lite), which get the final state at once. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) .enter {
+    animation: rise-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+  /* Table rows only fade: moving them would make the table's scroll box flash a scrollbar. */
+  html:not([data-lite]) .enter-fade {
+    animation: intro-fade 0.4s ease both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+  html:not([data-lite]) .count-now .count-up {
+    animation: count-up 1.2s cubic-bezier(0.25, 0.6, 0.35, 1) both;
+  }
+  html:not([data-lite]) .grow-in {
+    transform-origin: var(--bar-origin, left);
+    animation: bar-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
+  }
+  [dir="rtl"] .grow-in {
+    --bar-origin: right;
+  }
+}
+
+/* Desktop with a mouse: the sidebar is an icon rail that opens over the page while hovered or
+   focused from the keyboard (:focus-visible, so a clicked link does not keep it open)
+   (src/components/layout/sidebar-shell.tsx). It waits a moment before opening, so passing
+   the mouse over it does nothing, and closes at once. Only while open (and over the page) does the
+   glass blur what is behind it. Touch devices keep the full sidebar. */
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  .sidebar-rail {
+    width: 5.75rem;
+  }
+  .sidebar-rail > .sidebar-panel {
+    position: absolute;
+    inset-block: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: 50;
+    width: 4.25rem;
+    height: auto;
+    overflow: hidden;
+    transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .sidebar-rail:hover > .sidebar-panel,
+  .sidebar-rail:has(:focus-visible) > .sidebar-panel {
+    width: 16rem;
+    transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s;
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+  }
+  .sidebar-rail .rail-label,
+  .sidebar-rail .logo-word {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .sidebar-rail:hover :is(.rail-label, .logo-word),
+  .sidebar-rail:has(:focus-visible) :is(.rail-label, .logo-word) {
+    opacity: 1;
+    transition: opacity 0.2s 0.25s;
+  }
+  /* On a short window the icon list scrolls with the wheel, without a scrollbar squeezed into
+     the narrow rail. */
+  .sidebar-rail .rail-scroll {
+    scrollbar-width: none;
+  }
+  .sidebar-rail .rail-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  [data-lite] .sidebar-rail > .sidebar-panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .sidebar-rail > .sidebar-panel,
+  .sidebar-rail :is(.rail-label, .logo-word) {
+    transition: none !important;
+  }
+}
+
+/* Dashboard numbers (src/app/[locale]/(app)/dashboard/count-up.tsx): the digits are a CSS counter
+   driven by a registered integer, so they can count up without JavaScript. Browsers without
+   @property simply show the final number. */
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.count-up {
+  --count: var(--to);
+  /* calc() rounds: Safari (every browser on iPhone) animates the integer as a fraction, which a
+     counter refuses, so without it the number stays 0 and then jumps to the end value. */
+  counter-reset: count calc(var(--count));
+}
+.count-up::before {
+  content: counter(count);
+}
+
+/* Dashboard entrance. The chart (line drawing itself from the oldest week, then its dots and fill)
+   plays every time the dashboard is shown. Numbers counting up and workload bars growing play on
+   the first view after a sign-in or a reload only; afterwards <html data-intro-done>
+   (dashboard/intro.tsx) keeps them still; switching to another day or month counts the numbers
+   up again (.recount). Transform, opacity and a few small
+   paints only; none of it with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-intro-done]) .intro .count-up,
+  .intro.recount .count-up {
+    /* Slow enough to follow the digits, easing off gently near the end. */
+    animation: count-up 2.2s cubic-bezier(0.25, 0.6, 0.35, 1) both;
+  }
+  .intro .chart-line {
+    animation: chart-draw 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.15s both;
+  }
+  .intro .chart-area {
+    animation: intro-fade 0.8s ease 1.1s both;
+  }
+  .intro .chart-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: chart-dot 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(0.2s + var(--i, 0) * 0.27s);
+  }
+  html:not([data-intro-done]) .intro .bar-grow {
+    transform-origin: var(--bar-origin, left);
+    animation: bar-grow 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
+  }
+  [dir="rtl"] .bar-grow {
+    --bar-origin: right;
+  }
+}
+@keyframes count-up {
+  from {
+    --count: 0;
+  }
+}
+@keyframes chart-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes chart-dot {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Task board (tasks/board.tsx). A moved card slides from its old column to the new one (View
+   Transitions; only the cards move, the page itself does not cross-fade), and a card that reaches
+   Done shows a check for a moment. None of it with reduced motion; weak devices (data-lite) skip
+   the slide in the code. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(*.task-card) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .done-flash {
+    animation: done-flash 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+.done-flash {
+  opacity: 0;
+}
+@keyframes done-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  25%,
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+/* The copy of a card that follows the pointer while it is dragged (tasks/use-card-drag.ts). */
+.drag-copy {
+  cursor: grabbing;
+  /* Cards are a translucent tint; the lifted one is solid so the card under it does not show. */
+  background: linear-gradient(var(--card), var(--card)) var(--background);
+  box-shadow: 0 14px 32px -8px rgb(0 0 0 / 0.35);
+}

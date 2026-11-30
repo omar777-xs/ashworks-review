@@ -1,0 +1,90 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prettier --check .
+      - run: npm run lint
+      - run: npm run check:messages
+      - run: npx tsc --noEmit
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder
+          NEXT_PUBLIC_SENTRY_DSN: none
+
+  # Security scans (2026-11-22): known-vulnerable packages (high or critical fail the build; lower
+  # ones are reviewed by hand) and Semgrep's code rules for JS/TS, React, Next.js and leaked secrets.
+  # A reviewed false positive is marked in place with `// nosemgrep: <rule> — <why>`.
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
+      - name: Semgrep
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:1.183.0 \
+            semgrep scan --metrics=off --error \
+              --config p/default --config p/nextjs --config p/secrets \
+              --exclude node_modules --exclude .next --exclude supabase/functions
+
+  # Database rules (pgTAP) and browser tests (Playwright) on a fresh local Supabase:
+  # every migration in supabase/migrations, then supabase/seed.sql. The real project is never touched.
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 2.122.1
+      - run: supabase start
+      - run: supabase test db
+      - run: npm ci
+      - name: Point the site at the local Supabase
+        run: |
+          eval "$(supabase status -o env)"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SENTRY_DSN=none" >> "$GITHUB_ENV"
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      # Lighthouse as a mid-range phone on a slow network (its default), signed in as the seed owner
+      # (e2e/lighthouse-login.cjs). Limits in lighthouserc.json; reports in the "lighthouse" artifact.
+      - name: Lighthouse
+        run: |
+          CHROME="$(node -p "require('@playwright/test').chromium.executablePath()")"
+          npx lhci autorun --config=lighthouserc.json --collect.chromePath="$CHROME"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: lighthouse
+          path: lighthouse-report/
+          retention-days: 14
